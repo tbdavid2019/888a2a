@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026-12-09]
+
+### Security
+
+- Updated `ws` to 8.23.0 and `github.com/nyaruka/phonenumbers` to v1.8.1 to address Dependabot alerts (#37–#41).
+
 ## [2026-11-12]
 
 ### Security
