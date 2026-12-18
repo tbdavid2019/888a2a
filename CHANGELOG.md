@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026-12-18]
+
+### Security
+
+- Updated frontend transitive `semver` to 6.3.2 / 7.8.6 via pnpm overrides to address Dependabot alerts (#44, #45).
+
 ## [2026-12-09]
 
 ### Security
