@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsPanel, TabsTrigger } from "@/components/ui/tabs";
 import { formatDuration, formatTimestamp } from "@/lib/command-status";
+import { useImeGuard } from "@/lib/ime";
 import { pairToolCallEvents, type ToolCallPair } from "@/lib/tool-call-events";
 import { useAppStore } from "@/stores";
 import type {
@@ -59,6 +60,7 @@ export function CommandDetailPage() {
   const [cancelling, setCancelling] = useState(false);
   const [steerText, setSteerText] = useState("");
   const [steering, setSteering] = useState(false);
+  const steerIme = useImeGuard();
   const [tab, setTab] = useState<"run" | "summary" | null>(null);
   const [showCompletionHint, setShowCompletionHint] = useState(false);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -371,7 +373,9 @@ export function CommandDetailPage() {
                       placeholder={t("command.steer-placeholder")}
                       value={steerText}
                       onChange={(e) => setSteerText(e.target.value)}
+                      {...steerIme.imeProps}
                       onKeyDown={(e) => {
+                        if (steerIme.isComposing(e)) return;
                         if (e.key === "Enter") handleSteer();
                       }}
                     />

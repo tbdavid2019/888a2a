@@ -41,6 +41,7 @@ import { EmptyState, LoadingState } from "@/components/chat/states";
 import { TasksPanel } from "@/components/chat/tasks-panel";
 import { ThreadPanel } from "@/components/chat/thread-panel";
 import { Button } from "@/components/ui/button";
+import { useImeGuard } from "@/lib/ime";
 import {
   Sheet,
   SheetBody,
@@ -229,6 +230,7 @@ export function ChatConversationPage(props?: ChannelConversationViewProps) {
   // inverted it in Settings, Shift+Enter sends. Reactive so a settings change
   // takes effect on the next render without a reload.
   const enterToSend = currentUser?.chatPreferences?.enterToSend ?? true;
+  const composerIme = useImeGuard();
   const fetchAgents = useAppStore((s) => s.fetchAgents);
   const openThread = useAppStore((s) => s.openThread);
   const closeThread = useAppStore((s) => s.closeThread);
@@ -1781,6 +1783,7 @@ export function ChatConversationPage(props?: ChannelConversationViewProps) {
                     )}
                     <Textarea
                       ref={textareaRef}
+                      {...composerIme.imeProps}
                       className={cn(
                         "block w-full resize-none border-0 bg-transparent px-4 py-3 text-sm text-main",
                         "placeholder:text-control-placeholder focus:ring-0 focus:border-transparent",
@@ -1820,6 +1823,7 @@ export function ChatConversationPage(props?: ChannelConversationViewProps) {
                         }
                       }}
                       onKeyDown={(e) => {
+                        if (composerIme.isComposing(e)) return;
                         if (mentionState?.active) {
                           const total = mentionState.matched.length;
                           if (e.key === "ArrowDown") {

@@ -10,6 +10,7 @@ import {
   avatarNameForUserId,
   useAvatar,
 } from "@/lib/avatar-cache";
+import { useImeGuard } from "@/lib/ime";
 import {
   anchorForSelection,
   type CommentAnchor,
@@ -60,6 +61,7 @@ export function CommentsAside({
   );
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
+  const composerIme = useImeGuard();
 
   // Load the thread snapshot once (and whenever the root changes) so existing
   // comments are visible. No watcher is started — the sender's own reply is
@@ -183,8 +185,9 @@ export function CommentsAside({
             })}
             rows={2}
             className="max-h-32 min-h-10 resize-none border-0 bg-transparent text-sm focus-visible:ring-0"
+            {...composerIme.imeProps}
             onKeyDown={(e) => {
-              if (e.nativeEvent.isComposing) return;
+              if (composerIme.isComposing(e)) return;
               if (e.key !== "Enter") return;
               const wantSend = enterToSend ? !e.shiftKey : e.shiftKey;
               if (wantSend) {

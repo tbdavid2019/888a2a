@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { detectMention } from "@/composables/useMentionDetect";
+import { useImeGuard } from "@/lib/ime";
 import {
   type MentionTarget,
   targetToMention,
@@ -224,6 +225,7 @@ export function ThreadPanel({
   const currentUser = useAppStore((s) => s.currentUser);
   // Per-user chat keybinding (see chat-conversation.tsx for rationale).
   const enterToSend = currentUser?.chatPreferences?.enterToSend ?? true;
+  const composerIme = useImeGuard();
   const navigate = useNavigate();
 
   const messages = thread?.messages ?? EMPTY_THREAD;
@@ -880,6 +882,7 @@ export function ThreadPanel({
               )}
               <Textarea
                 ref={textareaRef}
+                {...composerIme.imeProps}
                 className={cn(
                   "block w-full resize-none border-0 bg-transparent px-3 py-2.5 text-sm text-main",
                   "placeholder:text-control-placeholder focus:ring-0 focus:border-transparent",
@@ -918,6 +921,7 @@ export function ThreadPanel({
                   }
                 }}
                 onKeyDown={(e) => {
+                  if (composerIme.isComposing(e)) return;
                   if (mentionState?.active) {
                     const total = mentionState.matched.length;
                     if (e.key === "ArrowDown") {
